@@ -50,7 +50,7 @@ Both skills use the same four-junction grid. An MCP host can discover them throu
 | Ask your agent | What to verify |
 | --- | --- |
 | “Compare a one-lane grid with a two-lane version. Did any edges change?” | Both networks contain eight normal edges. The normal-edge lane count increases from eight to 16. [Compare networks](src/sumo_agentic_tools/skills/sumo-compare-networks/SKILL.md) |
-| “Which vehicles actually finished this route?” | A TraCI client records per-step arrival IDs and checks them against departures. The supplied route sends two vehicles across the one-lane grid. [Verify arrivals](src/sumo_agentic_tools/skills/sumo-verify-arrivals/SKILL.md) |
+| “Which vehicles finished this route, and what would I see if I stopped early?” | Observe two vehicles with TraCI. Compare the departure and arrival IDs after one second and after the full run. [Verify arrivals](src/sumo_agentic_tools/skills/sumo-verify-arrivals/SKILL.md) |
 
 For the TraCI example, install `python -m pip install ".[sumo,examples]"` from the checkout. The package includes the [route file](src/sumo_agentic_tools/examples/grid.rou.xml) and [Python driver](src/sumo_agentic_tools/examples/verify_arrivals.py).
 

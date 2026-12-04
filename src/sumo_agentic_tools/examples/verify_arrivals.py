@@ -1,4 +1,4 @@
-"""Observe vehicle departures and arrivals through TraCI for up to 120 steps."""
+"""Observe vehicle departures and arrivals through TraCI for a bounded run."""
 
 import argparse
 import json
@@ -17,7 +17,15 @@ def main() -> int:
     parser.add_argument(
         "routes", type=Path, nargs="?", default=Path(__file__).with_name("grid.rou.xml")
     )
+    parser.add_argument(
+        "--max-steps",
+        type=int,
+        default=120,
+        help="Maximum one-second steps (default: 120)",
+    )
     args = parser.parse_args()
+    if args.max_steps < 1:
+        parser.error("--max-steps must be positive")
     binary = doctor()["binaries"]["sumo"]
     if "error" in binary:
         parser.exit(1, binary["error"] + "\n")
@@ -35,7 +43,7 @@ def main() -> int:
     with redirect_stdout(sys.stderr):
         traci.start(command, numRetries=3, stdout=sys.stderr)
     try:
-        for _ in range(120):
+        for _ in range(args.max_steps):
             traci.simulationStep()
             departed.extend(traci.simulation.getDepartedIDList())
             arrived.extend(traci.simulation.getArrivedIDList())

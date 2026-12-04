@@ -38,9 +38,13 @@ def network(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "late_departure", [False, True], ids=["arrivals", "step-limit"]
+    ("late_departure", "max_steps"),
+    [(False, None), (True, None), (False, 1)],
+    ids=["arrivals", "future-departure", "in-transit"],
 )
-def test_traci_example_from_another_directory(tmp_path, network, late_departure):
+def test_traci_example_from_another_directory(
+    tmp_path, network, late_departure, max_steps
+):
     routes = resources.files("sumo_agentic_tools.examples").joinpath("grid.rou.xml")
     command = [
         sys.executable,
@@ -54,6 +58,8 @@ def test_traci_example_from_another_directory(tmp_path, network, late_departure)
         routes = tmp_path / "late.rou.xml"
         tree.write(routes, encoding="utf-8")
         command.append(str(routes))
+    if max_steps is not None:
+        command.extend(["--max-steps", str(max_steps)])
     before = (network.read_bytes(), routes.read_bytes())
     cwd = tmp_path / "working directory"
     cwd.mkdir()
@@ -65,15 +71,17 @@ def test_traci_example_from_another_directory(tmp_path, network, late_departure)
         check=False,
         timeout=30,
     )
-    assert proc.returncode == (1 if late_departure else 0), proc.stderr
+    complete = not late_departure and max_steps is None
+    assert proc.returncode == (0 if complete else 1), proc.stderr
     report = json.loads(proc.stdout)
-    expected = ["veh0"] if late_departure else ["veh0", "veh1"]
-    assert report["departed"] == expected
-    assert sorted(report["arrived"]) == expected
+    assert report["departed"] == (["veh0", "veh1"] if complete else ["veh0"])
+    assert sorted(report["arrived"]) == ([] if max_steps == 1 else report["departed"])
     assert report["seed"] == 42
-    assert report["complete"] == (not late_departure)
+    assert report["complete"] == complete
     assert 0 < report["simulation_time_s"] <= 120
     if late_departure:
         assert report["simulation_time_s"] == 120
+    if max_steps is not None:
+        assert report["simulation_time_s"] == max_steps
     assert (network.read_bytes(), routes.read_bytes()) == before
     assert list(cwd.iterdir()) == []
