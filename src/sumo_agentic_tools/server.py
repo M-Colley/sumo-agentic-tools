@@ -7,6 +7,7 @@ from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.mcpserver.resources import TextResource
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
@@ -28,7 +29,8 @@ def create_server(workspace: Path) -> MCPServer:
             "Use doctor to check the SUMO installation and lookup_options to find "
             "flags supported by that installation. inspect_network reads from the "
             "configured workspace. run_example simulates a built-in scenario. "
-            "Read sumo://skills/developer-workflow for a worked procedure."
+            "List resources under sumo://skills/ for installation checks, a "
+            "network comparison and a worked TraCI example."
         ),
     )
     read_only = ToolAnnotations(read_only_hint=True, open_world_hint=False)
@@ -59,13 +61,38 @@ def create_server(workspace: Path) -> MCPServer:
         with _tool_errors():
             return runtime.run_example(seed)
 
-    @server.resource("sumo://skills/developer-workflow", mime_type="text/markdown")
-    def developer_workflow() -> str:
-        """Check an installation, look up flags, inspect a network and verify a run."""
-        return (
-            files("sumo_agentic_tools")
-            .joinpath("skills", "sumo-developer-workflow", "SKILL.md")
-            .read_text(encoding="utf-8")
+    package = files("sumo_agentic_tools")
+    for folder in sorted(
+        package.joinpath("skills").iterdir(), key=lambda path: path.name
+    ):
+        skill = folder.joinpath("SKILL.md")
+        if skill.is_file():
+            slug = folder.name.removeprefix("sumo-")
+            document = skill.read_text(encoding="utf-8")
+            title = next(
+                (line[2:] for line in document.splitlines() if line.startswith("# ")),
+                slug,
+            )
+            server.add_resource(
+                TextResource(
+                    uri=f"sumo://skills/{slug}",
+                    name=slug.replace("-", "_"),
+                    title=title,
+                    mime_type="text/markdown",
+                    text=document,
+                )
+            )
+    for filename, mime_type in (
+        ("grid.rou.xml", "application/xml"),
+        ("verify_arrivals.py", "text/x-python"),
+    ):
+        server.add_resource(
+            TextResource(
+                uri=f"sumo://examples/{filename}",
+                name=filename,
+                mime_type=mime_type,
+                text=package.joinpath("examples", filename).read_text(encoding="utf-8"),
+            )
         )
 
     return server
