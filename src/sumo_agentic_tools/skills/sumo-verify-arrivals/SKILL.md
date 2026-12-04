@@ -14,4 +14,14 @@ python -m sumo_agentic_tools.examples.verify_arrivals one.net.xml
 
 The bundled `grid.rou.xml` schedules `veh0` and `veh1` at 0 and 5 seconds on edges `A0A1 A1B1`. At each simulation step, `verify_arrivals.py` records departures and arrivals. Check the two ID lists and `complete`. A successful run reports both IDs in each list. A departure by itself establishes that the vehicle entered the network.
 
-To try another compatible route file, pass its path as the second argument. The example uses seed 42 and stops after 120 steps. An unfinished run returns its observations and exits with a nonzero status. MCP hosts can read the exact inputs and driver at `sumo://examples/grid.rou.xml` and `sumo://examples/verify_arrivals.py`.
+To try another compatible route file, pass its path as the second argument. The driver uses seed 42 and stops after 120 one-second steps by default. MCP hosts can read the inputs and driver at `sumo://examples/grid.rou.xml` and `sumo://examples/verify_arrivals.py`.
+
+## Diagnose an unfinished run
+
+An agent receives an empty arrival list. Can it tell whether a vehicle entered the network? Reuse the grid and end the observation after one second.
+
+```sh
+python -m sumo_agentic_tools.examples.verify_arrivals one.net.xml --max-steps 1
+```
+
+The driver exits with status 1 and reports `departed: ["veh0"]`, `arrived: []`, `simulation_time_s: 1.0` and `complete: false`. At that point `veh0` has entered the network and `veh1` is scheduled for second 5. Run the same command with `--max-steps 120`. Both IDs should appear in `arrived`, and the exit status should be 0.
