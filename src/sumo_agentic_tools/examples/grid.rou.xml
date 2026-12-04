@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routes>
+    <route id="corner" edges="A0A1 A1B1"/>
+    <vehicle id="veh0" route="corner" depart="0"/>
+    <vehicle id="veh1" route="corner" depart="5"/>
+</routes>

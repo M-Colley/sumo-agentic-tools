@@ -43,11 +43,22 @@ Configure a stdio server with the installed command and an existing workspace di
 
 Try this request in your MCP host. “Check my SUMO version, find the option for loading a road network, then run the example with seed 42 and report how many vehicles arrived.” Hosts can discover the tools directly and read the workflow at `sumo://skills/developer-workflow`. Network inspection resolves file paths inside the configured directory. The two native programs receive predefined command lines. The server communicates over standard input and output. [Read the bundled workflow](src/sumo_agentic_tools/skills/sumo-developer-workflow/SKILL.md).
 
+## Worked examples
+
+Both skills use the same four-junction grid. An MCP host can discover them through its resource list. The linked instructions also run from a terminal.
+
+| Ask your agent | What to verify |
+| --- | --- |
+| “Compare a one-lane grid with a two-lane version. Did any edges change?” | Both networks contain eight normal edges. The normal-edge lane count increases from eight to 16. [Compare networks](src/sumo_agentic_tools/skills/sumo-compare-networks/SKILL.md) |
+| “Which vehicles actually finished this route?” | A TraCI client records per-step arrival IDs and checks them against departures. The supplied route sends two vehicles across the one-lane grid. [Verify arrivals](src/sumo_agentic_tools/skills/sumo-verify-arrivals/SKILL.md) |
+
+For the TraCI example, install `python -m pip install ".[sumo,examples]"` from the checkout. The package includes the [route file](src/sumo_agentic_tools/examples/grid.rou.xml) and [Python driver](src/sumo_agentic_tools/examples/verify_arrivals.py).
+
 ## Development
 
 ```sh
 python -m pip install --upgrade pip
-python -m pip install -e ".[sumo]" --group dev
+python -m pip install -e ".[sumo,examples]" --group dev
 python -m ruff check .
 python -m ruff format --check .
 python -m pytest

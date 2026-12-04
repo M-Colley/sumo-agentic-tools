@@ -32,11 +32,31 @@ async def check_workflow(workspace: Path, network_name: str) -> None:
         tools = {tool.name for tool in (await client.list_tools()).tools}
         assert {"doctor", "lookup_options", "inspect_network", "run_example"} <= tools
 
-        skill_uri = "sumo://skills/developer-workflow"
-        resources = await client.list_resources()
-        assert skill_uri in {str(resource.uri) for resource in resources.resources}
-        skill = await client.read_resource(skill_uri)
-        assert any("run_example" in item.text for item in skill.contents)
+        resources = {
+            str(item.uri): item for item in (await client.list_resources()).resources
+        }
+        resource_terms = {
+            "sumo://skills/developer-workflow": ("doctor", "lookup_options"),
+            "sumo://skills/compare-networks": (
+                "inspect_network",
+                "--default.lanenumber",
+            ),
+            "sumo://skills/verify-arrivals": ("verify_arrivals.py", "grid.rou.xml"),
+            "sumo://examples/verify_arrivals.py": (
+                "simulationStep",
+                "getArrivedIDList",
+            ),
+            "sumo://examples/grid.rou.xml": ("<route ", "<vehicle "),
+        }
+        assert resource_terms.keys() <= resources.keys()
+        for uri, terms in resource_terms.items():
+            if uri.startswith("sumo://skills/"):
+                assert resources[uri].mime_type == "text/markdown"
+            result = await client.read_resource(uri)
+            (content,) = result.contents
+            assert str(content.uri) == uri
+            for term in terms:
+                assert term in content.text, (uri, term)
 
         doctor = await client.call_tool("doctor")
         assert not doctor.is_error, doctor.content
