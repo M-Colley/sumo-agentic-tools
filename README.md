@@ -45,10 +45,11 @@ Try this request in your MCP host. “Check my SUMO version, find the option for
 
 ## Worked examples
 
-Both skills use the same four-junction grid. An MCP host can discover them through its resource list. The linked instructions also run from a terminal.
+An MCP host can discover these skills through its resource list. Each example also runs from a terminal. The network and arrival examples share a four-junction grid.
 
 | Ask your agent | What to verify |
 | --- | --- |
+| “Does `-c` or `-C` load my SUMO configuration?” | Look up both flags. Lowercase `-c` loads the file. Uppercase `-C` writes the current configuration. [Look up configuration flags](src/sumo_agentic_tools/skills/sumo-developer-workflow/SKILL.md#find-the-flag-that-loads-a-configuration) |
 | “Compare a one-lane grid with a two-lane version. Did any edges change?” | Both networks contain eight normal edges. The normal-edge lane count increases from eight to 16. [Compare networks](src/sumo_agentic_tools/skills/sumo-compare-networks/SKILL.md) |
 | “Which vehicles finished this route, and what would I see if I stopped early?” | Observe two vehicles with TraCI. Compare the departure and arrival IDs after one second and after the full run. [Verify arrivals](src/sumo_agentic_tools/skills/sumo-verify-arrivals/SKILL.md) |
 
